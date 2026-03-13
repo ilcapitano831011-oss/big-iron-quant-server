@@ -36,7 +36,6 @@ TICKER_MAP = {
     "JP모건": "JPM", "뱅크오브아메리카": "BAC"
 }
 
-# 🔥 [V16.0 킬러 1] 라이벌 레이더 DB (주요 종목의 경쟁사를 자동 매핑)
 COMPETITORS_DB = {
     "NVDA": ["AMD", "INTC"], "AAPL": ["MSFT", "GOOGL"], "TSLA": ["F", "RIVN"],
     "CRWD": ["PANW", "FTNT"], "MU": ["WDC", "INTC"], "PLTR": ["SNOW", "DDOG"],
@@ -117,7 +116,10 @@ def analyze_stock(raw_input: str, lang: str = "KO"):
     actual_ticker = TICKER_MAP.get(search_key.lower(), get_real_ticker(search_key))
 
     cache_key = f"{actual_ticker}_{lang}"
+    
+    # 🔥 이 줄이 있어야 에러가 안 납니다!
     current_time = time.time() 
+    
     if cache_key in cache and (current_time - cache[cache_key]['timestamp'] < CACHE_TTL):
         return cache[cache_key]['data']
 
@@ -140,7 +142,6 @@ def analyze_stock(raw_input: str, lang: str = "KO"):
         low_52, high_52 = info.get('fiftyTwoWeekLow', 0), info.get('fiftyTwoWeekHigh', 0)
         market_cap = format_money(info.get('marketCap'), actual_ticker)
 
-        # 🔥 [V16.0 킬러 2] 어닝 캘린더 (실적발표 D-Day 계산)
         earnings_dday = ""
         try:
             timestamp = info.get('earningsTimestamp') or info.get('earningsTimestampStart')
@@ -151,16 +152,14 @@ def analyze_stock(raw_input: str, lang: str = "KO"):
                     earnings_dday = f"D-{days_left} ({dt.strftime('%m/%d')})"
         except: pass
 
-        # 🔥 [V16.0 킬러 3] 복리 스노우볼 계산 (월 배당금 추정)
         div_snowball_krw = ""
         div_snowball_usd = ""
         if div_yield and div_yield > 0:
-            krw_val = int((div_yield / 12) * 10000000) # 1천만원 투자 가정
-            usd_val = int((div_yield / 12) * 10000)    # 1만불 투자 가정
+            krw_val = int((div_yield / 12) * 10000000) 
+            usd_val = int((div_yield / 12) * 10000)    
             div_snowball_krw = f"약 {krw_val:,}원"
             div_snowball_usd = f"Approx ${usd_val:,}"
 
-        # 🔥 [V16.0 킬러 1] 라이벌 레이더 시세 수집
         competitors_data = []
         comps = COMPETITORS_DB.get(actual_ticker, [])
         for comp in comps:
@@ -220,15 +219,8 @@ def analyze_stock(raw_input: str, lang: str = "KO"):
             "action_plan": action_plan,
             "price": str(price), "target_price": str(target_price) if target_price else "N/A", "upside_potential": upside_str,
             "stock_mbti": stock_mbti, "fundamental_tags": tags,
-            "earnings_dday": earnings_dday, # 신규!
-            "div_snowball_krw": div_snowball_krw, # 신규!
-            "div_snowball_usd": div_snowball_usd, # 신규!
-            "competitors": competitors_data, # 신규!
-            "vip_data": {"sleep_score": max(0, min(100, int(100 - (beta * 20) + (div_yield * 500 if div_yield else 0)))), "inst_own": f"{round(inst_own * 100, 1)}%" if inst_own else 'N/A', "insider_own": f"{round(insider_own * 100, 2)}%" if insider_own else 'N/A'},
-            "financials": {"per": fmt(per), "pbr": fmt(pbr), "psr": fmt(psr), "roe": fmt(roe, True), "margin": fmt(profit_margin, True), "rev_growth": fmt(rev_growth, True), "market_cap": market_cap, "div_yield": fmt(div_yield, True), "low_52": str(low_52), "high_52": str(high_52)},
-            "quant_scores": {"value": max(0, min(100, int(100 - (per * 1.5)))) if per and per > 0 else 50, "growth": max(0, min(100, int(50 + (rev_growth * 150)))) if rev_growth else 50, "safety": max(0, min(100, int(100 - (beta * 20) + (div_yield * 500 if div_yield else 0))))},
-            "quarterly_data": quarterly_data, "news": get_google_news(search_key, lang)
-        }
-        cache[cache_key] = {"data": res, "timestamp": current_time}
-        return res
-    except Exception as e: return {"status": "error", "message": f"Error: {e}"}
+            "earnings_dday": earnings_dday,
+            "div_snowball_krw": div_snowball_krw,
+            "div_snowball_usd": div_snowball_usd,
+            "competitors": competitors_data,
+            "vip_data": {"sleep_score": max(0, min(100, int(100 - (beta * 20) + (div_yield * 500 if div_yield else 0)))), "inst_own": f"{round(inst_own * 100, 1)}%" if inst_own else 'N/A', "insider_own": f"{round(insider_own * 100,
