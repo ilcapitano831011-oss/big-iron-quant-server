@@ -61,6 +61,11 @@ DICT = {
 }
 for lang in ['JA', 'DE', 'ES', 'IT']: DICT[lang] = DICT['EN']
 
+# 🔥 [추가된 부분] 코옙(Koyeb) 건강 검진 통과용 기본 주소!
+@app.get("/")
+def health_check():
+    return {"status": "ok", "message": "Big Iron Server is Running!"}
+
 def get_google_news(query, lang="KO"):
     try:
         t = DICT.get(lang, DICT['EN'])
@@ -116,8 +121,6 @@ def analyze_stock(raw_input: str, lang: str = "KO"):
     actual_ticker = TICKER_MAP.get(search_key.lower(), get_real_ticker(search_key))
 
     cache_key = f"{actual_ticker}_{lang}"
-    
-    # 🔥 이 줄이 있어야 에러가 안 납니다!
     current_time = time.time() 
     
     if cache_key in cache and (current_time - cache[cache_key]['timestamp'] < CACHE_TTL):
@@ -223,4 +226,11 @@ def analyze_stock(raw_input: str, lang: str = "KO"):
             "div_snowball_krw": div_snowball_krw,
             "div_snowball_usd": div_snowball_usd,
             "competitors": competitors_data,
-            "vip_data": {"sleep_score": max(0, min(100, int(100 - (beta * 20) + (div_yield * 500 if div_yield else 0)))), "inst_own": f"{round(inst_own * 100, 1)}%" if inst_own else 'N/A', "insider_own": f"{round(insider_own * 100,
+            "vip_data": {"sleep_score": max(0, min(100, int(100 - (beta * 20) + (div_yield * 500 if div_yield else 0)))), "inst_own": f"{round(inst_own * 100, 1)}%" if inst_own else 'N/A', "insider_own": f"{round(insider_own * 100, 2)}%" if insider_own else 'N/A'},
+            "financials": {"per": fmt(per), "pbr": fmt(pbr), "psr": fmt(psr), "roe": fmt(roe, True), "margin": fmt(profit_margin, True), "rev_growth": fmt(rev_growth, True), "market_cap": market_cap, "div_yield": fmt(div_yield, True), "low_52": str(low_52), "high_52": str(high_52)},
+            "quant_scores": {"value": max(0, min(100, int(100 - (per * 1.5)))) if per and per > 0 else 50, "growth": max(0, min(100, int(50 + (rev_growth * 150)))) if rev_growth else 50, "safety": max(0, min(100, int(100 - (beta * 20) + (div_yield * 500 if div_yield else 0))))},
+            "quarterly_data": quarterly_data, "news": get_google_news(search_key, lang)
+        }
+        cache[cache_key] = {"data": res, "timestamp": current_time}
+        return res
+    except Exception as e: return {"status": "error", "message": f"Error: {e}"}
