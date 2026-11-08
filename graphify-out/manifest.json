@@ -1,0 +1,26 @@
+{
+  ".claude/settings.json": {
+    "mtime": 1794116625.165151,
+    "seen": 1794116635.2913814,
+    "ast_hash": "acd227e338c191e7f4de125904d4db81",
+    "semantic_hash": ""
+  },
+  "app.py": {
+    "mtime": 1794116546.51202,
+    "seen": 1794116635.2913864,
+    "ast_hash": "967085d957397799c2ba3b7810ab2d23",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1794116625.164831,
+    "seen": 1794116635.291389,
+    "ast_hash": "67d88e9d0760c3ba54c75dfd9551c1c5",
+    "semantic_hash": ""
+  },
+  "requirements.txt": {
+    "mtime": 1794116546.51202,
+    "seen": 1794116635.2913904,
+    "ast_hash": "d9e718aa67c3479b16fe57b04e37cdce",
+    "semantic_hash": ""
+  }
+}
